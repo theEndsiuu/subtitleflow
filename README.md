@@ -1,4 +1,5 @@
 # SubtitleFlow
+Mening asosiy maqsadim reelsmaker/youtube video creatorlar vaqtini so'zma so'z qo'lda yozib chiqish vaqtini maksimal qisqartrish.
 
 Videodagi o‘zbekcha nutqdan SRT subtitr yaratadi (lotin alifbosi).
 Rust’da yozilgan. Apple Silicon Mac’da sinalgan.
