@@ -14,15 +14,24 @@ fn run(cmd: &mut Command) -> Result<(), String> {
     }
 }
 
+fn free_srt(video: &Path) -> std::path::PathBuf {
+    let mut srt = video.with_extension("srt");
+    let mut n = 1;
+    while srt.exists() {
+        let mut name = video.file_stem().unwrap_or_default().to_os_string();
+        name.push(format!(" {n}.srt"));
+        srt = video.with_file_name(name);
+        n += 1;
+    }
+    srt
+}
+
 fn transcribe(video: &str, max_words: u32) -> Result<(), String> {
     let video = Path::new(video);
     if !video.is_file() {
         return Err(format!("file not found: {}", video.display()));
     }
-    let srt = video.with_extension("srt");
-    if srt.exists() {
-        return Err(format!("SRT already exists: {}", srt.display()));
-    }
+    let srt = free_srt(video);
 
     let work = env::temp_dir().join(format!("subtitleflow-{}", std::process::id()));
     fs::create_dir_all(&work).map_err(|e| e.to_string())?;
