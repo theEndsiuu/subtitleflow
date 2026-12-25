@@ -6,6 +6,7 @@ use std::path::Path;
 use std::process::Command;
 
 fn run(cmd: &mut Command) -> Result<(), String> {
+    cmd.stdin(std::process::Stdio::null());
     let status = cmd.status().map_err(|e| format!("could not start {cmd:?}: {e}"))?;
     if status.success() {
         Ok(())
@@ -59,13 +60,16 @@ fn convert(video: &Path, srt: &Path, work: &Path, max_words: u32) -> Result<(), 
     let wav = work.join("audio.wav");
     let json = work.join("words.json");
 
+    eprintln!("[STAGE] FFmpeg: audio ajratish boshlandi");
     run(Command::new(ffmpeg)
         .args(["-v", "error", "-y", "-i"])
         .arg(video)
         .args(["-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"])
         .arg(&wav))?;
+    eprintln!("[STAGE] FFmpeg: audio tayyor");
 
     let out = File::create(&json).map_err(|e| e.to_string())?;
+    eprintln!("[STAGE] TinyASR: transkripsiya boshlandi");
     run(Command::new(engine)
         .arg("transcribe")
         .arg("--model")
@@ -73,8 +77,11 @@ fn convert(video: &Path, srt: &Path, work: &Path, max_words: u32) -> Result<(), 
         .args(["--lang", "uz-Latn", "--format", "json"])
         .arg(&wav)
         .stdout(out))?;
+    eprintln!("[STAGE] TinyASR: transkripsiya tugadi");
 
+    eprintln!("[STAGE] SRT: subtitr fayli yaratilmoqda");
     group::write_srt(&json, srt, max_words as usize)?;
+    eprintln!("[STAGE] DONE: subtitr tayyor");
     println!("SRT ready: {}", srt.display());
     Ok(())
 }
