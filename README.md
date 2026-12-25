@@ -8,7 +8,7 @@ Rust’da yozilgan. Apple Silicon Mac’da sinalgan.
 Kerak: Rust, Git, FFmpeg (`brew install ffmpeg`).
 
 ~~~bash
-git clone <SUBTITLEFLOW_REPO_URL> subtitleflow && ./subtitleflow/install.sh
+git clone https://github.com/theEndsiuu/subtitleflow.git subtitleflow && ./subtitleflow/install.sh
 ~~~
 
 ## Ishlatish
