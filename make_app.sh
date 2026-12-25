@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 cargo build --release
+swiftc -O -parse-as-library -target arm64-apple-macos11.0 gui/SubtitleFlow.swift -o target/release/gui
 APP=dist/SubtitleFlow.app/Contents
 rm -rf dist/SubtitleFlow.app
 mkdir -p "$APP/MacOS" "$APP/Resources"
@@ -17,7 +18,7 @@ cat > "$APP/Info.plist" << 'PLIST'
 <key>CFBundleIdentifier</key><string>com.theendsiuu.subtitleflow</string>
 <key>CFBundleExecutable</key><string>gui</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.1</string>
+<key>CFBundleShortVersionString</key><string>0.1.2</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
