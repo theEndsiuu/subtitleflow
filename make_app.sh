@@ -17,7 +17,7 @@ cat > "$APP/Info.plist" << 'PLIST'
 <key>CFBundleIdentifier</key><string>com.theendsiuu.subtitleflow</string>
 <key>CFBundleExecutable</key><string>gui</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

@@ -8,4 +8,4 @@
   commit 05b15c79d4d9e4a8e9802ae4af145cb8b3159087
   O‘zgarish: Cargo.toml mahalliy dvigatelga ulangan (install.sh).
 - FFmpeg 9.0.2 (LGPL-2.1-or-later): https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
-  configure: --disable-autodetect --disable-network --disable-doc --disable-ffplay --disable-ffprobe
+  configure: --disable-autodetect --disable-network --disable-doc --disable-ffplay --disable-ffprobe --extra-cflags=-mmacosx-version-min=11.0 --extra-ldflags=-mmacosx-version-min=11.0
