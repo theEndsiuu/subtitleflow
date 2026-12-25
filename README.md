@@ -3,7 +3,13 @@
 Videodagi o‘zbekcha nutqdan SRT subtitr yaratadi (lotin alifbosi).
 Rust’da yozilgan. Apple Silicon Mac’da sinalgan.
 
-## O‘rnatish
+## Yuklab olish
+
+Apple Silicon Mac uchun tayyor ilova: [oxirgi versiya](https://github.com/theEndsiuu/subtitleflow/releases/latest).
+DMG ni ochib, SubtitleFlow ni Applications ga sudrang.
+macOS ochishga ruxsat bermasa: System Settings > Privacy & Security > Open Anyway.
+
+## Manba kodidan o‘rnatish
 
 Kerak: Rust, Git, FFmpeg (`brew install ffmpeg`).
 
