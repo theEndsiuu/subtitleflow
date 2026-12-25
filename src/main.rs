@@ -15,31 +15,57 @@ fn run(cmd: &mut Command) -> Result<(), String> {
 }
 
 fn transcribe(video: &str, max_words: u32) -> Result<(), String> {
-    let video_path = Path::new(video);
-    if !video_path.is_file() {
-        return Err(format!("file not found: {video}"));
+    let video = Path::new(video);
+    if !video.is_file() {
+        return Err(format!("file not found: {}", video.display()));
     }
-    let srt = video_path.with_extension("srt");
+    let srt = video.with_extension("srt");
     if srt.exists() {
         return Err(format!("SRT already exists: {}", srt.display()));
     }
 
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let engine = root.join("../tinyasr-cli/target/release/tinyasr-cli");
+    let work = env::temp_dir().join(format!("subtitleflow-{}", std::process::id()));
+    fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+    let result = convert(video, &srt, &work, max_words);
+    let _ = fs::remove_dir_all(&work);
+    result
+}
 
-    run(Command::new("ffmpeg")
-        .current_dir(root)
+fn convert(video: &Path, srt: &Path, work: &Path, max_words: u32) -> Result<(), String> {
+    let exe = env::current_exe().map_err(|e| e.to_string())?;
+    let bin = exe.parent().ok_or("no program folder")?;
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+    // .app ichida: Contents/MacOS va Contents/Resources
+    let (engine, model) = if bin.join("tinyasr-cli").is_file() {
+        (bin.join("tinyasr-cli"), bin.join("../Resources/uz.tzf"))
+    } else {
+        (project.join("../tinyasr-cli/target/release/tinyasr-cli"), project.join("uz.tzf"))
+    };
+    let ffmpeg = [bin.join("ffmpeg"), "/opt/homebrew/bin/ffmpeg".into(), "/usr/local/bin/ffmpeg".into()]
+        .into_iter()
+        .find(|p| p.is_file())
+        .unwrap_or_else(|| "ffmpeg".into());
+
+    let wav = work.join("audio.wav");
+    let json = work.join("words.json");
+
+    run(Command::new(ffmpeg)
         .args(["-v", "error", "-y", "-i"])
-        .arg(fs::canonicalize(video_path).map_err(|e| e.to_string())?)
-        .args(["-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "tinyasr_input.wav"]))?;
+        .arg(video)
+        .args(["-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"])
+        .arg(&wav))?;
 
-    let json = File::create(root.join("tinyasr_latn.json")).map_err(|e| e.to_string())?;
+    let out = File::create(&json).map_err(|e| e.to_string())?;
     run(Command::new(engine)
-        .current_dir(root)
-        .args(["transcribe", "--model", "uz.tzf", "--lang", "uz-Latn", "--format", "json", "tinyasr_input.wav"])
-        .stdout(json))?;
+        .arg("transcribe")
+        .arg("--model")
+        .arg(model)
+        .args(["--lang", "uz-Latn", "--format", "json"])
+        .arg(&wav)
+        .stdout(out))?;
 
-    group::write_srt(&root.join("tinyasr_latn.json"), &srt, max_words as usize)?;
+    group::write_srt(&json, srt, max_words as usize)?;
     println!("SRT ready: {}", srt.display());
     Ok(())
 }

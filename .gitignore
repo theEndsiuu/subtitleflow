@@ -7,3 +7,4 @@
 *.tzf.gz
 *.bak
 whisper.cpp/
+dist/
