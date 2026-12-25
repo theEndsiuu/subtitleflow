@@ -6,6 +6,7 @@ APP=dist/SubtitleFlow.app/Contents
 rm -rf dist/SubtitleFlow.app
 mkdir -p "$APP/MacOS" "$APP/Resources"
 cp target/release/gui target/release/subtitleflow ../tinyasr-cli/target/release/tinyasr-cli ../ffmpeg-9.0.2/ffmpeg "$APP/MacOS/"
+cp THIRD_PARTY.md "$APP/Resources/"
 cp uz.tzf LICENSE "$APP/Resources/"
 cp ../ffmpeg-9.0.2/COPYING.LGPLv2.1 "$APP/Resources/FFmpeg-LICENSE.txt"
 cat > "$APP/Info.plist" << 'PLIST'
