@@ -35,6 +35,17 @@ impl eframe::App for App {
             }
         }
 
+        let dropped = ui.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()));
+        if let Some(path) = dropped {
+            let is_video = path.extension().is_some_and(|e| {
+                ["mp4", "mov", "mkv", "m4v"].iter().any(|v| e.eq_ignore_ascii_case(v))
+            });
+            if self.job.is_none() && is_video {
+                self.video = Some(path);
+                self.message.clear();
+            }
+        }
+
         egui::CentralPanel::default().show(ui, |ui| {
             ui.heading("SubtitleFlow");
             let idle = self.job.is_none();
@@ -49,7 +60,7 @@ impl eframe::App for App {
                 }
             }
             if let Some(video) = &self.video {
-                ui.label(video.display().to_string());
+                ui.add(egui::Label::new(video.display().to_string()).wrap());
             }
 
             ui.add(egui::Slider::new(&mut self.words, 2..=7).text("so‘z (eng ko‘pi)"));
@@ -67,7 +78,7 @@ impl eframe::App for App {
                 ui.spinner();
                 ui.ctx().request_repaint_after(Duration::from_millis(200));
             }
-            ui.label(&self.message);
+            ui.add(egui::Label::new(&self.message).wrap());
         });
     }
 }
