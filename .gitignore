@@ -1,1 +1,9 @@
 /target
+.DS_Store
+*.wav
+*.srt
+*.json
+*.tzf
+*.tzf.gz
+*.bak
+whisper.cpp/
