@@ -1,0 +1,26 @@
+# SubtitleFlow
+
+Videodagi o‘zbekcha nutqdan SRT subtitr yaratadi (lotin alifbosi).
+Rust’da yozilgan. Apple Silicon Mac’da sinalgan.
+
+## O‘rnatish
+
+Kerak: Rust, Git, FFmpeg (`brew install ffmpeg`).
+
+~~~bash
+git clone <SUBTITLEFLOW_REPO_URL> subtitleflow && ./subtitleflow/install.sh
+~~~
+
+## Ishlatish
+
+~~~bash
+./target/release/subtitleflow transcribe video.mp4      # 4 tagacha so‘z
+./target/release/subtitleflow transcribe video.mp4 6    # 6 tagacha so‘z
+~~~
+
+SRT video yonida yaratiladi. Mavjud SRT ustiga yozilmaydi.
+
+## Uchinchi tomon vositalari
+
+[tinyasr-cli](https://github.com/start-life/tinyasr-cli) va TinyASR dvigateli
+GPL-3.0 litsenziyasida. Ularning shartlarini tarqatishdan oldin o‘qing.
