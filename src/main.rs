@@ -1,3 +1,5 @@
+mod group;
+
 use std::env;
 use std::fs::{self, File};
 use std::path::Path;
@@ -37,12 +39,7 @@ fn transcribe(video: &str, max_words: u32) -> Result<(), String> {
         .args(["transcribe", "--model", "uz.tzf", "--lang", "uz-Latn", "--format", "json", "tinyasr_input.wav"])
         .stdout(json))?;
 
-    run(Command::new("python3")
-        .current_dir(root)
-        .arg("group.py")
-        .arg(max_words.to_string()))?;
-
-    fs::copy(root.join("tinyasr_grouped.srt"), &srt).map_err(|e| e.to_string())?;
+    group::write_srt(&root.join("tinyasr_latn.json"), &srt, max_words as usize)?;
     println!("SRT ready: {}", srt.display());
     Ok(())
 }
